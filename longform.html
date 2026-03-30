@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Session 1 — Long Form | Stars Wars: Fractured</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #FFE81F;
+      --gold-dim: #c8a600;
+      --gold-faint: rgba(255,232,31,0.08);
+      --blue-glow: #4fc3f7;
+      --purple-saber: #bf5fff;
+      --red-imp: #ff3c3c;
+      --bg: #03040a;
+      --text: #cdd5e0;
+      --text-dim: #7a8499;
+      --text-body: #b8c2d4;
+      --panel: rgba(255,255,255,0.025);
+      --border: rgba(255,232,31,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+
+    /* ── STARFIELD ── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.08; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.5); }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 10% 15%, rgba(70,0,110,0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(0,30,90,0.25) 0%, transparent 50%),
+        radial-gradient(ellipse at 55% 40%, rgba(0,0,20,0.5) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 70px 44px 120px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      padding-bottom: 52px;
+      margin-bottom: 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .overline {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      opacity: 0.7;
+      margin-bottom: 22px;
+    }
+    .main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(30px, 5.5vw, 58px);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(255,232,31,0.45), 0 0 80px rgba(255,232,31,0.15);
+      letter-spacing: 4px;
+      line-height: 1.05;
+      margin-bottom: 10px;
+    }
+    .session-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(12px, 2vw, 18px);
+      font-weight: 400;
+      color: rgba(255,232,31,0.4);
+      letter-spacing: 7px;
+      margin-bottom: 10px;
+    }
+    .edition-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: rgba(191,95,255,0.5);
+      margin-bottom: 30px;
+      text-transform: uppercase;
+    }
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+    }
+    .meta .dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); opacity: 0.4; margin-right: 6px; vertical-align: middle; }
+
+    /* ── SECTION HEADERS ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 56px 0 32px;
+    }
+    .section-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(13px, 2vw, 18px);
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(255,232,31,0.25);
+      letter-spacing: 3px;
+      white-space: nowrap;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,232,31,0.25), transparent);
+    }
+
+    /* ── PROSE ── */
+    .prose p {
+      color: var(--text-body);
+      margin-bottom: 20px;
+      font-size: 18px;
+      line-height: 1.9;
+    }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose b, .prose strong { color: #ddd07a; font-weight: 600; font-style: normal; }
+    .prose em { color: #aab4c8; }
+
+    /* ── CHAPTER ── */
+    .chapter {
+      margin-bottom: 64px;
+      padding-bottom: 64px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .chapter:last-child { border-bottom: none; }
+
+    .chapter-header {
+      margin-bottom: 28px;
+    }
+    .chapter-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .chapter-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(15px, 2.5vw, 22px);
+      font-weight: 700;
+      color: rgba(255,232,31,0.75);
+      letter-spacing: 2px;
+    }
+    .chapter-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      opacity: 0.6;
+      margin-top: 6px;
+    }
+
+    /* ── PULL QUOTES ── */
+    .pull-quote {
+      border-left: 3px solid rgba(255,232,31,0.3);
+      padding: 16px 24px;
+      margin: 28px 0;
+      background: var(--gold-faint);
+    }
+    .pull-quote p {
+      font-style: italic;
+      font-size: 19px;
+      color: #d4b800;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .pull-quote .attr {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* ── IMPERIAL DIALOGUE ── */
+    .imperial-line {
+      border-left: 3px solid rgba(255,60,60,0.45);
+      padding: 14px 22px;
+      margin: 28px 0;
+      background: rgba(255,40,40,0.04);
+    }
+    .imperial-line p {
+      font-style: italic;
+      font-size: 19px;
+      color: #ff9e9e;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .imperial-line .attr {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(255,100,100,0.4);
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* ── SABER MOMENT ── */
+    .saber-block {
+      border-left: 3px solid rgba(191,95,255,0.5);
+      padding: 20px 24px;
+      margin: 28px 0;
+      background: rgba(191,95,255,0.04);
+    }
+    .saber-block p {
+      color: #d9aaff;
+      font-size: 19px;
+      line-height: 1.85;
+      margin-bottom: 10px;
+    }
+    .saber-block p:last-child { margin-bottom: 0; }
+    .saber-block b { color: #e5c4ff; }
+
+    /* ── DICE CALLOUT ── */
+    .dice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .dice-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+    }
+    .dice-chip .result {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .dice-chip.nat20 {
+      border-color: rgba(255,232,31,0.4);
+      background: rgba(255,232,31,0.07);
+    }
+    .dice-chip.nat20 .result { color: var(--gold); text-shadow: 0 0 8px rgba(255,232,31,0.6); }
+    .dice-chip.fail { border-color: rgba(255,80,80,0.2); }
+    .dice-chip.fail .result { color: #ff7070; }
+    .dice-chip.pass { border-color: rgba(80,200,120,0.2); }
+    .dice-chip.pass .result { color: #7ee8a2; }
+
+    /* ── CHARACTER INTROS ── */
+    .char-intro {
+      border: 1px solid rgba(255,255,255,0.06);
+      border-top: 2px solid var(--gold-dim);
+      padding: 24px 28px;
+      margin: 28px 0;
+      background: var(--panel);
+    }
+    .char-intro-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .char-intro-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .char-intro p {
+      font-size: 17px;
+      color: var(--text-body);
+      line-height: 1.75;
+      margin-bottom: 10px;
+    }
+    .char-intro p:last-child { margin-bottom: 0; }
+    .char-intro b { color: #ddd07a; }
+    .char-intro em { color: #aab4c8; }
+
+    /* ── COMBAT LOG ── */
+    .combat-log {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      line-height: 2;
+    }
+    .combat-log .log-title {
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .combat-log .log-line { color: var(--text-dim); padding: 2px 0; }
+    .combat-log .log-line .actor { color: #ddd07a; }
+    .combat-log .log-line .target { color: #a0b4d0; }
+    .combat-log .log-line .result-hit { color: #7ee8a2; }
+    .combat-log .log-line .result-miss { color: #ff7070; }
+    .combat-log .log-line .result-nat { color: var(--gold); text-shadow: 0 0 6px rgba(255,232,31,0.5); }
+    .combat-log .log-line .dmg { color: #ffb347; }
+    .combat-log .log-sep { border-top: 1px solid rgba(255,255,255,0.05); margin: 10px 0; }
+
+    /* ── CLIFFHANGER ── */
+    .cliffhanger {
+      text-align: center;
+      padding: 60px 32px;
+      background: radial-gradient(ellipse at center, rgba(255,232,31,0.04) 0%, transparent 65%);
+      border: 1px solid rgba(255,232,31,0.08);
+      margin: 56px 0;
+      position: relative;
+    }
+    .cliffhanger::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 15%; right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.4;
+    }
+    .cliffhanger::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 15%; right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.4;
+    }
+    .cliffhanger .ch-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .cliffhanger p {
+      font-size: 20px;
+      color: var(--text-body);
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+    .cliffhanger .final-line {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: rgba(255,232,31,0.35);
+      text-transform: uppercase;
+      margin-top: 36px;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .footer .ns-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--gold-dim);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .footer p {
+      font-size: 17px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+    .footer .tbd {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: rgba(255,232,31,0.25);
+      margin-top: 20px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 44px 0;
+      opacity: 0.35;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,232,31,0.6));
+    }
+    .divider::after { transform: scaleX(-1); }
+    .divider span { font-size: 12px; color: var(--gold); }
+
+    /* ── TOOLTIP / ASIDE ── */
+    .aside {
+      border: 1px solid rgba(79,195,247,0.2);
+      background: rgba(79,195,247,0.03);
+      padding: 16px 22px;
+      margin: 24px 0;
+      font-size: 15px;
+      color: #8ecae6;
+      line-height: 1.6;
+    }
+    .aside .aside-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #4fc3f7;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 36px 20px 80px; }
+      .dice-row { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="starfield"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="overline">Stars Wars: Fractured &nbsp;·&nbsp; Campaign I of III</div>
+    <div class="main-title">EMPIRE DAY</div>
+    <div class="session-title">Session I &nbsp;·&nbsp; Full Account</div>
+    <div class="edition-label">// Long-Form Edition — For The Curious</div>
+    <div class="meta">
+      <span><span class="dot"></span>3 BBY</span>
+      <span><span class="dot"></span>Coruscant → Tatooine</span>
+      <span><span class="dot"></span>SW5e</span>
+      <span><span class="dot"></span>6 Players</span>
+    </div>
+  </header>
+
+  <!-- PROLOGUE -->
+  <div class="section-header">
+    <h2>Prologue</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="prose">
+    <p>Sixteen years ago, the Senate applauded its own dissolution. Sixteen years ago, the Jedi were burned like kindling across a thousand worlds simultaneously, executed by the soldiers they had fought beside for years. Sixteen years ago, a man named Palpatine stood before the galaxy and told it, without flinching, that this was salvation.</p>
+    <p>The galaxy believed him. Or decided it was safer to act like it did.</p>
+    <p>Today is the anniversary of that moment. The Empire calls it <strong>Empire Day</strong>. It is the largest civic celebration in the New Order's calendar — mandatory participation on Core Worlds, strongly encouraged everywhere else. Every transit hub, every commercial plaza, every public screen blazes with Imperial banners and the Emperor's face. TIE fighters fly in formation overhead. Stormtroopers line the thoroughfares with their white armor gleaming. The parade goes on for hours.</p>
+    <p>Coruscant — the galactic capital, one hundred levels of city stacked on top of each other — is louder than usual. The upper canopy crowds press together between vendor stalls selling commemorative coins and cheap holos of the Emperor's address. Children wave little Imperial flags. Some people are genuinely celebrating. Most are performing it. The ones who are neither keep very quiet and keep moving.</p>
+    <p>Six people are moving through that crowd right now, each with their own reason to be in Transit Hub Sublevel 9-North. None of them know about the others yet. By the end of the night, they will be the only people each of them can trust.</p>
+  </div>
+
+  <div class="divider"><span>✦</span></div>
+
+  <!-- THE PARTY -->
+  <div class="section-header">
+    <h2>The Six</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Ciela Blufield</div>
+    <div class="char-intro-tag">Force-Sensitive · Former Jedi Youngling · In Hiding</div>
+    <p>The war ended before Ciela was old enough to fight in it. She was still in the Temple when Order 66 came — a youngling, not yet a Padawan, not yet a knight. She survived by luck and scrambled instinct and has spent the years since pretending to be something ordinary.</p>
+    <p>She travels with a young ward named <b>Ruber</b>. She carries no visible weapons. She has exactly enough credits for the cheapest available one-way ticket out of Coruscant, and the biometric scanner at the transit counter is a problem she cannot afford.</p>
+    <p>She does not think of herself as a Jedi anymore. The lightsaber on her belt suggests the question isn't fully settled.</p>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Thal'Vadam</div>
+    <div class="char-intro-tag">Ssi-ruu · Bounty Hunter · Mid-Pursuit</div>
+    <p>Eight feet tall, covered in armor plating layered over natural scales, moving through the Empire Day crowd with the patience of something that has learned to wait. Thal has been on a target's trail for forty minutes through the Corellian District, losing ground in the holiday foot traffic.</p>
+    <p>He carries a sniper rifle, a bounty puck with a green holographic image, and very little interest in conversation. He stopped at the transit counter not for a ticket but for information. A scared Duros teller told him what he needed to know: the target had gone to <b>Hangar Five</b>.</p>
+    <p>He did not think, in that moment, about what else might be waiting at Hangar Five.</p>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Vael</div>
+    <div class="char-intro-tag">Twi'lek · Engineer · Searching</div>
+    <p>There is a crew somewhere in Vael's past that she cannot fully remember. The memory loss is not total — she knows there were people, knows there was a ship, knows something went wrong — but the specific faces and the specific names sit behind a wall she hasn't found a way through yet.</p>
+    <p>She got a free ticket from the transit teller by being the kind of person that overworked bureaucrats decide isn't worth the argument. She's traveling with a droid she didn't exactly acquire through official channels.</p>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Roger-Roger</div>
+    <div class="char-intro-tag">Medic Droid · Origin Unknown · Effective</div>
+    <p>Roger-Roger does not know who built him, who owned him before, or how he ended up on Coruscant. What he knows is that he can repair organic bodies, that he is currently traveling with Vael, and that the transit teller processed him as luggage without a second look.</p>
+    <p>His bedside manner is, charitably, direct.</p>
+    <em>"I can bring you back from the dead. However, I cannot afford a miracle."</em>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Swag / Gambit — Colors Lane</div>
+    <div class="char-intro-tag">Unknown Classification · Wildcard · Present</div>
+    <p>The transit teller set his ticket price. He tried to talk his way somewhere nicer. He rolled a five. Then he produced a playing card from somewhere, set it on the counter, and flipped it over. Ace of something. The teller, against her better judgment, gave him a free ticket to Hangar Five on the grounds that she was too tired for this conversation to continue.</p>
+    <p>He is, by all available evidence, exactly as chaotic as he appears and entirely comfortable with that assessment.</p>
+  </div>
+
+  <div class="char-intro">
+    <div class="char-intro-name">Redaris "Red" Dakaar</div>
+    <div class="char-intro-tag">Human · Smuggler · Pilot · Captain, Trinity Eagle</div>
+    <p>Red has been in Hangar Five since before the parade started. Long leather coat. Silver helmet. The kind of posture that comes from years of learning how to look like the most boring thing in any given room.</p>
+    <p>He received a commission through back-channels — communication only, no name, no face. <b>Get one person off Coruscant.</b> Don't ask why. He has the cargo stowed in a hidden compartment below deck. He has his droids <b>T3</b> and <b>Scrap</b> running pre-flight checks. He is waiting for a window to launch.</p>
+    <p>The window is taking longer than he'd like.</p>
+  </div>
+
+  <div class="divider"><span>✦</span></div>
+
+  <!-- CHAPTER 1 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter I</div>
+      <div class="chapter-title">The Ticket Counter</div>
+      <div class="chapter-sub">Transit Hub Sublevel 9-North · Empire Day, 3 BBY</div>
+    </div>
+
+    <div class="prose">
+      <p>The hub smells like recycled air and fried protein. The Duros teller behind the counter has been here since before the parade started and will be here after it ends. She is efficient, a little tired, and in possession of exactly the amount of compassion that eight hours into an Empire Day shift allows.</p>
+      <p>Each of the six characters passed through her station. None of them introduced themselves. None of them knew to look for the others. The teller was the only thread connecting them — and she didn't know it either.</p>
+    </div>
+
+    <div class="char-intro" style="border-top-color: rgba(191,95,255,0.6);">
+      <div class="char-intro-name" style="color: #d9aaff;">Ciela's Approach</div>
+      <div class="char-intro-tag">Imperial Biometric Scan · Force Persuasion Attempt</div>
+      <p>Empire Day security protocols: all transit ticketing requires a biometric scan and valid Imperial ID. For someone living off the grid, for a former Jedi youngling whose name and genetic signature might still be flagged somewhere in Imperial records, this is a serious problem.</p>
+      <p>Ciela reached for the Force. Quietly. The kind of push that's less command and more suggestion — an emphasis on the unimportance of the scan, on the teller's desire to just get through the day without incident.</p>
+
+      <div class="dice-row">
+        <div class="dice-chip fail">
+          <span>Force Persuasion</span>
+          <span class="result">7</span>
+        </div>
+      </div>
+
+      <p>It wasn't a clean roll. The teller paused, something flickering behind her eyes — not quite suspicion, not quite certainty. Then she looked at the line behind Ciela, looked at the clock, and waved her through. Some combination of the Force nudge and sheer bureaucratic exhaustion carried it. <em>Just don't make it her problem.</em> Ciela got her ticket. Destination: Hangar Five.</p>
+    </div>
+
+    <div class="char-intro">
+      <div class="char-intro-name">Thal's Approach</div>
+      <div class="char-intro-tag">Lost the Mark · Intimidation for Intel</div>
+      <p>Forty minutes of tracking through Empire Day foot traffic and Thal finally lost the target in the Corellian District crush. He wasn't at the ticket counter for a ticket.</p>
+
+      <div class="dice-row">
+        <div class="dice-chip fail">
+          <span>Athletics — Keep Pursuit</span>
+          <span class="result">15</span>
+          <span style="font-size:10px; color: var(--text-dim)">(needed 17)</span>
+        </div>
+        <div class="dice-chip pass">
+          <span>Intimidation — Teller</span>
+          <span class="result">14</span>
+        </div>
+      </div>
+
+      <p>The teller looked at the eight feet of armored Ssi-ruu standing across the counter from her and decided honesty was the correct policy. The target had gone to <b>Hangar Five</b>. Thal pocketed the information and reassessed. More patience. Different angle.</p>
+    </div>
+
+    <div class="char-intro">
+      <div class="char-intro-name">Swag's Approach</div>
+      <div class="char-intro-tag">Negotiation Failure · Card Trick Recovery</div>
+      <p>He asked about better destinations. She quoted the standard fare. He suggested he deserved something nicer. She stared at him.</p>
+
+      <div class="dice-row">
+        <div class="dice-chip fail">
+          <span>Persuasion — Upgrade</span>
+          <span class="result">5</span>
+          <span style="font-size:10px; color: var(--text-dim)">(DC 13)</span>
+        </div>
+        <div class="dice-chip pass">
+          <span>Card Draw — Recovery</span>
+          <span class="result">Ace</span>
+        </div>
+      </div>
+
+      <p>The card appeared on the counter. She looked at it. She looked at him. She gave him a free ticket to Hangar Five on the grounds that processing this was faster than not processing it. He accepted this graciously.</p>
+    </div>
+
+    <div class="aside">
+      <div class="aside-label">// Notable — The D10 Roll</div>
+      At the ticket counter, a D10 was rolled to determine the Trinity Eagle's destination — the first destination of the campaign. The result was a <strong>3</strong>. The destination this roll selected was not announced at the time. It was revealed by the crash.
+    </div>
+  </div>
+
+  <!-- CHAPTER 2 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter II</div>
+      <div class="chapter-title">Hangar Five</div>
+      <div class="chapter-sub">Coruscant Upper Canopy · The Trinity Eagle</div>
+    </div>
+
+    <div class="prose">
+      <p>The Trinity Eagle is an XS Stock Light Freighter — the kind of ship that looks like it's been modified eight times by eight different people with eight different ideas about what was important. It has hidden compartments, a patchwork of component grades across its systems, and two droids who know it better than any manual does. It is, in the words of its captain, sufficient.</p>
+      <p>Red had the pre-flight running before the others arrived. Ciela was already below deck, in the hidden compartment, listening to the Empire Day noise bleed through the hull. The other four filtered in through the hangar entrance over the next twenty minutes — Vael and Roger-Roger together, Swag moving like he owned the place, none of them speaking to each other.</p>
+      <p>Then Thal came in.</p>
+      <p>He wasn't looking for a ship. He was looking for a target. He was still, at that moment, operating under the assumption that this was a bounty job — find the mark, collect, move on. He crossed the hangar to the Trinity Eagle and told Red he needed to search the ship.</p>
+      <p>Red told him no.</p>
+      <p>The argument that followed was loud enough to be heard across the hangar. Loud enough that the stormtrooper patrol two bays over paused and changed course.</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 3 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter III</div>
+      <div class="chapter-title">Governor Pryce</div>
+      <div class="chapter-sub">Imperial Confrontation · Hangar Five Sealed</div>
+    </div>
+
+    <div class="prose">
+      <p>The hangar blast doors came down. A squad of stormtroopers moved into blocking formation — a sergeant with orange helmet markings, four to eight troopers fanning out across the bay, a dropship hovering at the hangar entrance. Standard Imperial impound protocol, executed with precision.</p>
+      <p>Then the officer stepped forward.</p>
+      <p><strong>Governor Arihnda Pryce.</strong> Governor of Lothal. Tall, pale, dark hair, Imperial uniform pressed to a razor edge. She walked to the center of the hangar with the composure of someone who has already run the variables and knows how this ends.</p>
+    </div>
+
+    <div class="imperial-line">
+      <p>"We know you have the Jedi."</p>
+      <span class="attr">— Governor Arihnda Pryce, Empire Day, 3 BBY</span>
+    </div>
+
+    <div class="prose">
+      <p>Red tried to stall. He questioned the legality. He asked about the specific charge. He used the kind of voice that has talked its way out of Imperial checkpoints before and was hoping that record held.</p>
+      <p>Thal, standing at the base of the ramp, could smell Ciela in the hidden compartment. He told the Imperials she was in there.</p>
+      <p>Pryce fired a warning shot. It hit one of the group. She ordered the ship seized.</p>
+      <p>Red asked for five minutes. His engines were malfunctioning — not a lie, as it happened. T4 had already flagged the issue. The Trinity Eagle could not leave. Not yet.</p>
+      <p>Pryce, reading the situation as one already resolved in her favor, allowed the stall. She was not wrong to. She simply hadn't accounted for what was about to walk out of the hidden compartment.</p>
+    </div>
+
+    <div class="aside">
+      <div class="aside-label">// Lore — Arihnda Pryce</div>
+      Governor Pryce is a canon character from <em>Star Wars Rebels</em>. Her appearance here in 3 BBY is consistent with her established timeline — she was active as a political operative within the Empire during this period, and her later role overseeing Lothal's Imperial operations made her a persistent antagonist. Her presence in this scene suggests either specific intelligence about Ciela, or a broader sweep as part of Empire Day security operations. The question of how she knew about a Force-sensitive on Coruscant remains open.
+    </div>
+  </div>
+
+  <!-- CHAPTER 4 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter IV</div>
+      <div class="chapter-title">The Fight for Hangar Five</div>
+      <div class="chapter-sub">First Combat of the Campaign</div>
+    </div>
+
+    <div class="prose">
+      <p>Six people who had never fought together, against a trained Imperial squad with an ATST incoming and five more troopers two rounds away. The party held the hangar bay.</p>
+      <p>It was messier than a summary makes it sound. There was confusion about firing lines and who was doing what. Roger-Roger missed badly. Swag was Swag. But there were also moments of genuine precision that cut through the chaos.</p>
+    </div>
+
+    <div class="combat-log">
+      <div class="log-title">// Combat Record · Hangar Five · Round Summary</div>
+      <div class="log-line">INITIATIVE — High: <span class="actor">19</span> · Low: <span class="actor">4 (Thal)</span></div>
+      <div class="log-sep"></div>
+      <div class="log-line"><span class="actor">Red</span> → <span class="target">Trooper A</span> · Roll <span class="result-hit">16</span> hit · <span class="dmg">7 dmg</span></div>
+      <div class="log-line"><span class="actor">Red</span> (offhand) → <span class="target">Trooper A</span> · Roll <span class="result-hit">24</span> hit · <span class="dmg">5 dmg</span> — Trooper A down</div>
+      <div class="log-line"><span class="actor">Sergeant</span> → Thermal grenade · DC 14 Dex · Thal <span class="result-hit">14 pass</span> · Swag <span class="result-miss">12 fail</span> · <span class="dmg">3 dmg each</span></div>
+      <div class="log-line"><span class="actor">Thal</span> → <span class="target">Sergeant</span> · Roll <span class="result-nat">NAT 20</span> · <span class="dmg">8 dmg</span></div>
+      <div class="log-line"><span class="actor">Vael</span> → Second Wind (self-heal) then tech strike → <span class="target">Sgt / B / C</span> · <span class="dmg">2–5 dmg each</span></div>
+      <div class="log-line"><span class="actor">Roger-Roger</span> → <span class="target">Trooper</span> · Roll <span class="result-miss">2</span> — miss</div>
+      <div class="log-line"><span class="actor">Swag</span> → <span class="target">Trooper</span> · Roll <span class="result-hit">19</span> hit · <span class="dmg">6–7 dmg</span></div>
+      <div class="log-line"><span class="target">Troopers</span> return fire · One hit on Thal <span class="result-miss">21</span> · <span class="dmg">7 dmg</span> · Two nat 1s vs Vael</div>
+      <div class="log-sep"></div>
+      <div class="log-line">⚠ <span class="result-miss">AT-ST deployed</span> · 5 reinforcements inbound in 2 rounds</div>
+      <div class="log-sep"></div>
+      <div class="log-line"><span class="actor">Roger-Roger</span> finishes <span class="target">Sergeant</span> — vibro-dagger, second attempt</div>
+      <div class="log-line"><span class="actor">Thal</span> plants tracking beacon on Trinity Eagle hull · disengages from combat</div>
+    </div>
+
+    <div class="prose">
+      <p>The sergeant went down to Roger-Roger's vibro-dagger on the second attempt — after the natural 20 sniper round had done most of the work. Thal, for his part, slipped away from the fight while it was still going, planting something on the Trinity Eagle's hull before he withdrew. Nobody saw him do it. Nobody knew to look.</p>
+      <p>The AT-ST was in the hangar entrance. Reinforcements were two rounds out. Red was at critically low hit points. The window was closing.</p>
+      <p>Then the hidden compartment opened.</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 5 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter V</div>
+      <div class="chapter-title">The Purple Blade</div>
+      <div class="chapter-sub">Ciela Blufield · First Revealed</div>
+    </div>
+
+    <div class="saber-block">
+      <p>She walked down the ramp alone. Past the smoke. Past the wounded. Past the people who had just spent several rounds getting shot at on her behalf without knowing it.</p>
+      <p>She stood between the party and the remaining Imperials. She reached down to her belt. She ignited a <b>purple lightsaber</b>.</p>
+      <p>The hum of it filled the hangar. The AT-ST's targeting systems swung toward her.</p>
+      <p>She pushed.</p>
+    </div>
+
+    <div class="dice-row">
+      <div class="dice-chip nat20">
+        <span>Force Push — 5 Targets</span>
+        <span class="result">NAT 20 (among rolls)</span>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>Every trooper in the hangar went down. The AT-ST's systems cut out — disabled for three rounds by the magnitude of the push. The Force, when used without restraint and without caution, is not a subtle thing.</p>
+      <p>Ciela had not used her lightsaber in years. Whatever she had been telling herself about being something ordinary, something done with the Jedi, something safe — that particular story ended in Hangar Five on Empire Day.</p>
+      <p>The party had their window. Red and T4 were already working on the engines.</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 6 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter VI</div>
+      <div class="chapter-title">The Escape</div>
+      <div class="chapter-sub">Coruscant Airspace · Three TIE Fighters</div>
+    </div>
+
+    <div class="prose">
+      <p>Engine diagnostics came back clean — shields fractured, nothing else critical. Red rolled a nineteen on the repair check. T4 was already running the restart sequence before the result was called.</p>
+      <p>Swag tried to board. He fell off the ramp. He tried again. He fell off again. On the third attempt he made it, rolling a seventeen at the last possible second before the ramp came up. This was, by all accounts, deeply on-brand.</p>
+      <p>The Trinity Eagle cleared Hangar Five and hit Coruscant's upper atmosphere. Three TIE fighters picked them up almost immediately — clean intercept, tight formation, exactly what Empire Day security protocol called for when an unregistered ship breaks from an impound.</p>
+      <p>The fight in the air was faster than the one on the ground. The party worked the guns while Red flew. One TIE went down to Swag. The second and third fell to combined fire. Clean runs, against the odds.</p>
+      <p>Then Thal appeared.</p>
+      <p>He had slipped away mid-fight. His own ship was somewhere in Coruscant's upper traffic lanes. He matched speed with the Trinity Eagle at the absolute last second before jump and hard-docked to the hull — an audacious maneuver that should not have worked and technically barely did.</p>
+    </div>
+
+    <div class="dice-row">
+      <div class="dice-chip">
+        <span>Thal — Force Dock (+6 piloting)</span>
+        <span class="result">9</span>
+      </div>
+      <div class="dice-chip fail">
+        <span>Red — Resist Dock</span>
+        <span class="result">12</span>
+        <span style="font-size:10px;color:var(--text-dim)">(lost)</span>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>The hyperdrive spun up. One of the TIEs, in its final pass before the jump, put a shot directly into the navicomputer.</p>
+      <p>Red punched it anyway. There was no other option.</p>
+      <p>The Trinity Eagle entered hyperspace. The navicomputer, damaged, could not hold the coordinates. The jump began to decay before they reached the destination. The ship started coming apart from the speed differential of an uncontrolled drop.</p>
+      <p>Three survival rolls. Red hit twelve, then somewhere around nineteen, then twenty-six. All passed. Everyone made it.</p>
+      <p><em>The ship did not.</em></p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 7 -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter VII</div>
+      <div class="chapter-title">Tatooine</div>
+      <div class="chapter-sub">The Desert · The Wreck · The Figure</div>
+    </div>
+
+    <div class="prose">
+      <p>The Trinity Eagle dropped out of hyperspace low and fast over a desert world — two suns, sand as far as any sensor could reach, no traffic, no settlements visible from altitude. The ship cratered into the side of a rocky hill somewhere on the planet's surface. The impact was survivable, barely. The party lost consciousness in the final seconds before touchdown.</p>
+      <p>When the dust settled, the ship was embedded in a sandstone slope near what appeared to be a moisture farm — the kind of isolated homestead that dots Tatooine's outer reaches, built by people who wanted to be as far from everything as possible.</p>
+      <p>The planet is called Tatooine. In 3 BBY, it is at the edge of the Outer Rim, under the nominal jurisdiction of the Hutt cartels, essentially ignored by the Empire. It is, from a certain point of view, one of the safest places to crash an impounded ship carrying a former Jedi.</p>
+      <p>From another point of view, it is a desert with two suns and very few friends.</p>
+    </div>
+  </div>
+
+  <!-- CLIFFHANGER -->
+  <div class="cliffhanger">
+    <div class="ch-label">// End of Session · Transmission Cut</div>
+    <p>The party was unconscious.</p>
+    <p>The wreck was still settling.</p>
+    <p>Footsteps came across the sand.</p>
+    <p>The ramp opened. An old man stepped into the ship, moving carefully through the smoke and the debris.</p>
+    <p>He looked at the people sprawled across the deck.</p>
+    <p>He looked at Ciela.</p>
+    <p>He reached out his hand.</p>
+    <p>He said two words.</p>
+    <div class="final-line">— Session End —</div>
+  </div>
+
+  <div class="divider"><span>✦</span></div>
+
+  <!-- MOMENTS -->
+  <div class="section-header">
+    <h2>Moments Worth Remembering</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="prose">
+    <p><strong>The natural 20 in round one.</strong> Thal'Vadam put a sniper round through the Imperial sergeant's chest before anyone else had taken a second action. It set a tone. The sergeant had a thermal grenade and a full squad behind him — that roll changed the shape of the entire fight.</p>
+
+    <p><strong>Ciela's lightsaber reveal.</strong> She was anonymous until the moment the compartment opened. Nobody in that hangar knew she was on the ship — including most of the party. She walked through them, lit her blade, and pushed. The AT-ST that had been about to end the session went dark. The game turned on that single action.</p>
+
+    <p><strong>Swag and the boarding ramp.</strong> Combat was still happening. The AT-ST was disabled but time was short. Swag rolled a nine. Then another nine. Two consecutive failures to board his own allied ship, in sequence, during a live escape. The third roll was seventeen. He made it. He made it look like the first two were strategic. Nobody was fooled.</p>
+
+    <p><strong>The navicomputer shot.</strong> One of three TIE fighters managed, in its final pass before the jump window closed, to put a shot exactly where it needed to go. The party won the space fight. They just didn't win cleanly. The hyperdrive fired with a broken map, and Tatooine was where the math gave out.</p>
+
+    <p><strong>The tracker nobody saw.</strong> Thal planted something on the Trinity Eagle's hull mid-combat before he withdrew. The party doesn't know. Something does.</p>
+  </div>
+
+  <div class="divider"><span>✦</span></div>
+
+  <!-- OPEN QUESTIONS -->
+  <div class="section-header">
+    <h2>Open Questions</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="prose">
+    <p><strong>Who hired Red?</strong> The commission was anonymous — communication only, no name, no face. Someone knew Ciela was on Coruscant, knew she needed to leave, and knew who to call to make that happen. That's a short list of people with both the knowledge and the resources to arrange it quietly.</p>
+
+    <p><strong>Who told Pryce?</strong> Imperial intelligence on Coruscant is extensive, but identifying a specific Force-sensitive in a city of trillions on the most crowded day of the calendar year requires either exceptional resources or a specific tip. The Governor of Lothal doesn't run Coruscant operations personally without a reason.</p>
+
+    <p><strong>Who is Thal's original target?</strong> The bounty puck brought him to Hangar Five. The session ended before that thread resolved. Was the target one of the people now aboard the Trinity Eagle?</p>
+
+    <p><strong>Who is the old man?</strong> An old man on Tatooine in 3 BBY who walks to a crashed ship through the desert, opens the ramp, and extends his hand to a former Jedi youngling. The players recognized the shape of it. The DM left it as a question. Session two opens with his face.</p>
+
+    <p><strong>What does Vael remember?</strong> Her missing crew, her missing history — none of it came up in the chaos of the first session. It's still there. Whatever it is, she came to Coruscant looking for something. She didn't find it. She found this instead.</p>
+  </div>
+
+  <div class="divider"><span>✦</span></div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="ns-label">Next Transmission</div>
+    <p>The party wakes up on Tatooine.</p>
+    <p>The Trinity Eagle is grounded. The desert doesn't care.</p>
+    <p>An old man is waiting.</p>
+    <p>And somewhere above the atmosphere, something is already tracking the ship.</p>
+    <div class="tbd">Session II · Date TBD</div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  const field = document.getElementById('starfield');
+  for (let i = 0; i < 260; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.3;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*6+3}s;
+      animation-delay:${Math.random()*8}s;
+      opacity:${Math.random()*0.5+0.05};
+    `;
+    field.appendChild(s);
+  }
+</script>
+</body>
+</html>
