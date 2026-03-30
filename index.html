@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Session 1 — Empire Day | Stars Wars: Fractured</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #FFE81F;
+      --gold-dim: #c8a600;
+      --blue-glow: #4fc3f7;
+      --red-saber: #ff3c3c;
+      --purple-saber: #bf5fff;
+      --bg: #03040a;
+      --text: #c9d1e0;
+      --text-dim: #7a8499;
+      --panel: rgba(255,255,255,0.03);
+      --border: rgba(255,232,31,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── STARFIELD ── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+
+    /* ── NEBULA GRADIENT ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 15% 20%, rgba(79, 0, 120, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 75%, rgba(0, 40, 100, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 30, 0.6) 0%, transparent 80%);
+      pointer-events: none;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 40px 100px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 56px;
+    }
+
+    .campaign-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 20px;
+      opacity: 0.8;
+    }
+
+    .main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow:
+        0 0 20px rgba(255,232,31,0.5),
+        0 0 60px rgba(255,232,31,0.2);
+      letter-spacing: 3px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .session-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(14px, 2.5vw, 22px);
+      font-weight: 400;
+      color: rgba(255,232,31,0.5);
+      letter-spacing: 6px;
+      margin-bottom: 28px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+    }
+    .meta span { display: flex; align-items: center; gap: 6px; }
+    .meta .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.5; display: inline-block; }
+
+    /* ── CRAWL BOX ── */
+    .crawl-box {
+      background: linear-gradient(135deg, rgba(255,232,31,0.04), rgba(255,232,31,0.01));
+      border: 1px solid rgba(255,232,31,0.2);
+      border-radius: 2px;
+      padding: 32px 40px;
+      margin-bottom: 56px;
+      position: relative;
+    }
+    .crawl-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.6;
+    }
+    .crawl-box p {
+      color: #d4b800;
+      font-size: 16px;
+      line-height: 1.9;
+      text-align: center;
+      font-style: italic;
+    }
+    .crawl-box p + p { margin-top: 14px; }
+    .crawl-box .kicker {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: rgba(255,232,31,0.4);
+      text-align: center;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .section-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(255,232,31,0.3);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,232,31,0.3), transparent);
+    }
+
+    /* ── PARTY GRID ── */
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+    .pc-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-left: 3px solid var(--gold-dim);
+      padding: 20px 22px;
+      border-radius: 2px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .pc-card:hover {
+      border-left-color: var(--gold);
+      background: rgba(255,232,31,0.04);
+    }
+    .pc-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .pc-role {
+      font-size: 11px;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .pc-desc {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .pc-desc em {
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ── SCENE BLOCKS ── */
+    .scenes { margin-bottom: 56px; }
+    .scene {
+      margin-bottom: 40px;
+      position: relative;
+      padding-left: 24px;
+    }
+    .scene::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--gold-dim), transparent);
+      opacity: 0.3;
+    }
+    .scene-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,232,31,0.7);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .scene-title .scene-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 6px;
+      letter-spacing: 1px;
+    }
+    .scene p {
+      font-size: 16px;
+      color: var(--text);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .scene p:last-child { margin-bottom: 0; }
+    .scene .dialogue {
+      border-left: 3px solid rgba(255,60,60,0.4);
+      padding: 10px 18px;
+      margin: 14px 0;
+      font-style: italic;
+      color: #ff9e9e;
+      background: rgba(255,60,60,0.04);
+      font-size: 16px;
+    }
+    .scene b { color: #e8d97a; font-weight: 600; }
+    .scene .saber-moment {
+      border-left: 3px solid rgba(191,95,255,0.5);
+      padding: 12px 18px;
+      margin: 14px 0;
+      background: rgba(191,95,255,0.05);
+      color: #d9aaff;
+      font-size: 16px;
+    }
+    .scene .nat20 {
+      display: inline-block;
+      background: rgba(255,232,31,0.12);
+      border: 1px solid rgba(255,232,31,0.3);
+      color: var(--gold);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      letter-spacing: 1px;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    /* ── MOMENTS ── */
+    .moments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+      margin-bottom: 56px;
+    }
+    .moment-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 20px 22px;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .moment-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+      opacity: 0.4;
+    }
+    .moment-icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .moment-card p {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .moment-card b { color: #e8d97a; }
+
+    /* ── CLIFFHANGER ── */
+    .cliffhanger {
+      text-align: center;
+      padding: 48px 32px;
+      border: 1px solid rgba(255,232,31,0.1);
+      background: radial-gradient(ellipse at center, rgba(255,232,31,0.04) 0%, transparent 70%);
+      margin-bottom: 56px;
+      position: relative;
+    }
+    .cliffhanger::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.5;
+    }
+    .cliffhanger .ch-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+    .cliffhanger p {
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 12px;
+      line-height: 1.8;
+    }
+    .cliffhanger .end-line {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      color: rgba(255,232,31,0.4);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-top: 28px;
+    }
+
+    /* ── NEXT SESSION ── */
+    .next-session {
+      text-align: center;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .next-session .ns-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold-dim);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .next-session p {
+      font-size: 16px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .next-session .tbd {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: rgba(255,232,31,0.3);
+      margin-top: 18px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 48px 0;
+      opacity: 0.4;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,232,31,0.5));
+    }
+    .divider::after { transform: scaleX(-1); }
+    .divider-icon {
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 32px 20px 60px; }
+      .party-grid, .moments-grid { grid-template-columns: 1fr; }
+      .meta { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div id="starfield"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="campaign-label">Stars Wars: Fractured &nbsp;·&nbsp; Campaign 1 of 3</div>
+    <div class="main-title">EMPIRE DAY</div>
+    <div class="session-title">Session I &nbsp;·&nbsp; Recap</div>
+    <div class="meta">
+      <span><span class="dot"></span> 3 BBY</span>
+      <span><span class="dot"></span> Coruscant → Tatooine</span>
+      <span><span class="dot"></span> SW5e</span>
+      <span><span class="dot"></span> 6 Players</span>
+    </div>
+  </header>
+
+  <!-- OPENING CRAWL BOX -->
+  <div class="crawl-box">
+    <div class="kicker">// Transmission · Session Log 001</div>
+    <p>It is the 16th anniversary of the Galactic Empire.</p>
+    <p>Every screen on Coruscant blazes with the Emperor's face. Stormtroopers line the streets. TIE fighters scream overhead. The galaxy throws a party it was never asked to attend.</p>
+    <p>Six strangers are about to have a very bad Empire Day.</p>
+  </div>
+
+  <!-- THE PARTY -->
+  <div class="section-header">
+    <h2>The Party</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="party-grid">
+    <div class="pc-card">
+      <div class="pc-name">Ciela Blufield</div>
+      <div class="pc-role">Force-Sensitive Youngling · In Hiding</div>
+      <div class="pc-desc">Running from everything the Empire represents. Traveling with a young ward named Ruber. The last thing she needs is attention — and the first thing she's about to get is a lot of it.</div>
+    </div>
+    <div class="pc-card">
+      <div class="pc-name">Thal'Vadam</div>
+      <div class="pc-role">Ssi-ruu Bounty Hunter</div>
+      <div class="pc-desc">Eight feet of armored lizard closing in on a mark through Empire Day crowds. Patient. Precise. Currently very annoyed at the holiday foot traffic.</div>
+    </div>
+    <div class="pc-card">
+      <div class="pc-name">Vael</div>
+      <div class="pc-role">Twi'lek Engineer · Memory Loss</div>
+      <div class="pc-desc">Searching for a crew she can't fully remember. The gap where her old life used to be is the loudest thing in every room she enters.</div>
+    </div>
+    <div class="pc-card">
+      <div class="pc-name">Roger-Roger</div>
+      <div class="pc-role">Medic Droid · Unknown Origin</div>
+      <div class="pc-desc"><em>"I can bring you back from the dead. However, I cannot afford a miracle."</em> Traveling with Vael. Doesn't know where he came from. Doesn't dwell on it.</div>
+    </div>
+    <div class="pc-card">
+      <div class="pc-name">Swag / Gambit</div>
+      <div class="pc-role">Colors Lane · Wildcard</div>
+      <div class="pc-desc">A chaos variable in humanoid form. Equally likely to solve the problem and to be the problem. Will fall off a boarding ramp twice and make it look intentional.</div>
+    </div>
+    <div class="pc-card">
+      <div class="pc-name">Redaris "Red" Dakaar</div>
+      <div class="pc-role">Human Smuggler · Pilot · Trinity Eagle</div>
+      <div class="pc-desc">Long coat. Silver helmet. Anonymous commission to get one person off Coruscant. He doesn't know who hired him or why. He's decided not to ask.</div>
+    </div>
+  </div>
+
+  <!-- WHAT HAPPENED -->
+  <div class="section-header">
+    <h2>What Happened</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="scenes">
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">01</span>
+        The Ticket Counter
+      </div>
+      <p>One by one, each character passed through the same exhausted Duros teller at Transit Hub Sublevel 9-North. The destination on every ticket: <b>Hangar Five</b>.</p>
+      <p>Ciela talked her way past an Imperial biometric scan — barely. Thal lost his bounty target in the Empire Day crowd but squeezed the teller for intel. Vael charmed her way to a free ticket. Swag failed to negotiate his way somewhere nicer, pulled a card trick, drew an Ace, and got a pity ticket anyway.</p>
+      <p>None of them knew they were converging on the same ship.</p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">02</span>
+        Hangar Five
+      </div>
+      <p>Red's ship was already docked. Ciela was already stowed in a hidden compartment below deck — Red's anonymous cargo, no questions asked. The others filtered in one by one through the Empire Day noise.</p>
+      <p>Then Thal arrived. Still tracking his bounty. He squared up at the base of the ramp and demanded to search the ship.</p>
+      <p>The argument drew stormtrooper attention.</p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">03</span>
+        Governor Pryce
+      </div>
+      <p>The hangar sealed. A squad of Imperials blocked the exit. Then an officer in a sharp Imperial uniform stepped forward — tall, pale, composed.</p>
+      <p><b>Governor Arihnda Pryce.</b> Governor of Lothal.</p>
+      <div class="dialogue">"We know you have the Jedi."</div>
+      <p>Red tried to stall. Pryce fired a warning shot. She ordered the ship seized. The engines were already malfunctioning. The Trinity Eagle wasn't going anywhere — yet.</p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">04</span>
+        The Fight
+      </div>
+      <p>The party held the hangar.</p>
+      <p>Thal put a sniper round through the sergeant <span class="nat20">NAT 20</span> before the man could take a second breath. Red dropped two troopers in quick succession. Vael swept three targets at once with a homing tech strike. Roger-Roger missed, then finished the sergeant anyway. Swag did Swag things.</p>
+      <p>An <b>AT-ST walker</b> rolled into the hangar bay. Reinforcements were two rounds out.</p>
+      <p>Then the hidden compartment opened.</p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">05</span>
+        The Lightsaber
+      </div>
+      <div class="saber-moment">
+        Ciela walked down the ramp. Past the smoke. Past the wounded. Between her new allies and the remaining Imperials. She ignited a <b>purple lightsaber</b>.
+      </div>
+      <p>One Force Push. Every trooper in the hangar went down. The walker went dark. The party had their window.</p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">06</span>
+        The Escape
+      </div>
+      <p>Red and T4 brought the engines back online. Swag fell off the boarding ramp. Then fell off again. Made it on the third try.</p>
+      <p>The Trinity Eagle cleared Coruscant with three TIE fighters in pursuit. The party shot two of them down. Thal, who had slipped away mid-fight, hard-docked his own ship to the Trinity Eagle's hull at the last possible second before the jump.</p>
+      <p>One of the TIEs had already hit the navicomputer.</p>
+      <p><b>The hyperdrive fired — and couldn't stop.</b></p>
+    </div>
+
+    <div class="scene">
+      <div class="scene-title">
+        <span class="scene-num">07</span>
+        Tatooine
+      </div>
+      <p>The Trinity Eagle dropped out of hyperspace early and cratered into the side of a sandy hill somewhere on a desert world. Three survival rolls. Everyone made it. Everyone lost consciousness on impact.</p>
+    </div>
+
+  </div>
+
+  <!-- CLIFFHANGER -->
+  <div class="cliffhanger">
+    <div class="ch-label">// End of Session · Transmission Cut</div>
+    <p>Footsteps in the sand.</p>
+    <p>The ramp opened. An old man stepped inside, looked at the wreckage — and looked at Ciela.</p>
+    <p>He reached out his hand.</p>
+    <p>He said two words.</p>
+    <div class="end-line">— Session End —</div>
+  </div>
+
+  <!-- MOMENTS -->
+  <div class="section-header">
+    <h2>Moments of the Session</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="moments-grid">
+    <div class="moment-card">
+      <span class="moment-icon">🎯</span>
+      <p>Thal'Vadam opened campaign combat with a <b>natural 20</b> sniper shot on the Imperial sergeant. Round one.</p>
+    </div>
+    <div class="moment-card">
+      <span class="moment-icon">⚔️</span>
+      <p>Ciela's <b>Force Push</b> cleared the entire hangar — first time she'd ignited her lightsaber in years.</p>
+    </div>
+    <div class="moment-card">
+      <span class="moment-icon">💀</span>
+      <p>Swag failed to board his own allied ship <b>twice in a row</b> during a live combat escape. Made it on attempt three.</p>
+    </div>
+    <div class="moment-card">
+      <span class="moment-icon">🚀</span>
+      <p>A TIE fighter hit the <b>navicomputer</b> mid-chase. The hyperspace jump was never going to land where they planned.</p>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <!-- NEXT SESSION -->
+  <div class="next-session">
+    <div class="ns-label">Transmission Incoming</div>
+    <p>The party wakes up on Tatooine.</p>
+    <p>The Trinity Eagle is grounded. The desert doesn't care.</p>
+    <p>And someone already knows where they are.</p>
+    <div class="tbd">Session II · Date TBD</div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  // Generate starfield
+  const field = document.getElementById('starfield');
+  const count = 220;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.2 + 0.4;
+    s.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      top: ${Math.random() * 100}%;
+      left: ${Math.random() * 100}%;
+      animation-duration: ${Math.random() * 5 + 3}s;
+      animation-delay: ${Math.random() * 6}s;
+      opacity: ${Math.random() * 0.6 + 0.1};
+    `;
+    field.appendChild(s);
+  }
+</script>
+</body>
+</html>
