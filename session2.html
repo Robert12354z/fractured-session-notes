@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2 — Two Suns | DM Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sw-gold: #FFE81F;
+    --sw-gold-dim: #c9b800;
+    --sw-blue: #4fc3f7;
+    --sw-blue-dim: #0288d1;
+    --sw-red: #ef5350;
+    --sw-red-dim: #8b0000;
+    --sw-green: #66bb6a;
+    --sw-bg: #050510;
+    --sw-bg-panel: #0a0a1a;
+    --sw-bg-card: #0d1020;
+    --sw-border: #1a2040;
+    --sw-text: #c8d8ff;
+    --sw-text-dim: #6878aa;
+    --sw-imperial: #cc3333;
+    --sw-rebel: #f4a261;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--sw-bg);
+    color: var(--sw-text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* === STAR FIELD === */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === LAYOUT === */
+  #app { position: relative; z-index: 1; }
+
+  /* === HEADER === */
+  header {
+    background: linear-gradient(180deg, #000010 0%, #050518 60%, transparent 100%);
+    border-bottom: 1px solid var(--sw-gold-dim);
+    padding: 24px 40px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .header-title-block { flex: 1; }
+
+  .empire-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--sw-text-dim);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 3vw, 30px);
+    font-weight: 900;
+    color: var(--sw-gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(255, 232, 31, 0.4);
+    line-height: 1.1;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--sw-text-dim);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meta-chip .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sw-blue);
+    box-shadow: 0 0 6px var(--sw-blue);
+  }
+
+  .meta-chip .dot.red { background: var(--sw-red); box-shadow: 0 0 6px var(--sw-red); }
+  .meta-chip .dot.gold { background: var(--sw-gold); box-shadow: 0 0 6px var(--sw-gold); }
+  .meta-chip .dot.green { background: var(--sw-green); box-shadow: 0 0 6px var(--sw-green); }
+
+  .header-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--sw-text-dim);
+    letter-spacing: 2px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* === NAV TABS === */
+  nav {
+    background: var(--sw-bg-panel);
+    border-bottom: 1px solid var(--sw-border);
+    padding: 0 40px;
+    position: sticky;
+    top: 100px;
+    z-index: 99;
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sw-text-dim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 14px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--sw-blue); }
+
+  .tab-btn.active {
+    color: var(--sw-gold);
+    border-bottom-color: var(--sw-gold);
+    text-shadow: 0 0 12px rgba(255, 232, 31, 0.5);
+  }
+
+/* === CONTENT === */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* === SECTION TITLES === */
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--sw-blue);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--sw-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 18px;
+    background: var(--sw-blue);
+    box-shadow: 0 0 8px var(--sw-blue);
+  }
+
+  .section-title.gold { color: var(--sw-gold); }
+  .section-title.gold::before { background: var(--sw-gold); box-shadow: 0 0 8px var(--sw-gold); }
+  .section-title.red { color: var(--sw-red); }
+  .section-title.red::before { background: var(--sw-red); box-shadow: 0 0 8px var(--sw-red); }
+  .section-title.green { color: var(--sw-green); }
+  .section-title.green::before { background: var(--sw-green); box-shadow: 0 0 8px var(--sw-green); }
+
+  /* === CARDS === */
+  .card {
+    background: var(--sw-bg-card);
+    border: 1px solid var(--sw-border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--sw-blue);
+    box-shadow: 0 0 6px var(--sw-blue);
+  }
+
+  .card.gold::before { background: var(--sw-gold); box-shadow: 0 0 6px var(--sw-gold); }
+  .card.red::before { background: var(--sw-red); box-shadow: 0 0 6px var(--sw-red); }
+  .card.green::before { background: var(--sw-green); box-shadow: 0 0 6px var(--sw-green); }
+  .card.imperial::before { background: var(--sw-imperial); box-shadow: 0 0 6px var(--sw-imperial); }
+  .card.rebel::before { background: var(--sw-rebel); box-shadow: 0 0 6px var(--sw-rebel); }
+  .card.dim::before { background: #333; box-shadow: none; }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sw-gold);
+    margin-bottom: 10px;
+  }
+
+  .card-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--sw-text-dim);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .card p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--sw-text);
+    margin-bottom: 10px;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  /* === GRIDS === */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    nav { padding: 0 20px; }
+    main { padding: 20px; }
+  }
+
+  /* === QUOTE BLOCKS === */
+  blockquote {
+    border-left: 2px solid var(--sw-gold);
+    margin: 12px 0;
+    padding: 10px 16px;
+    background: rgba(255, 232, 31, 0.04);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #dde4ff;
+  }
+
+  blockquote .speaker {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--sw-gold);
+    font-style: normal;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  blockquote.blue { border-left-color: var(--sw-blue); background: rgba(79, 195, 247, 0.04); }
+  blockquote.red { border-left-color: var(--sw-red); background: rgba(239, 83, 80, 0.04); }
+  blockquote.green { border-left-color: var(--sw-green); background: rgba(102, 187, 106, 0.04); }
+
+  /* === TAGS === */
+  .tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tag-blue { background: rgba(79, 195, 247, 0.15); color: var(--sw-blue); border: 1px solid rgba(79, 195, 247, 0.3); }
+  .tag-gold { background: rgba(255, 232, 31, 0.1); color: var(--sw-gold); border: 1px solid rgba(255, 232, 31, 0.3); }
+  .tag-red { background: rgba(239, 83, 80, 0.12); color: var(--sw-red); border: 1px solid rgba(239, 83, 80, 0.3); }
+  .tag-green { background: rgba(102, 187, 106, 0.12); color: var(--sw-green); border: 1px solid rgba(102, 187, 106, 0.3); }
+  .tag-dim { background: rgba(255,255,255,0.05); color: var(--sw-text-dim); border: 1px solid rgba(255,255,255,0.1); }
+
+  /* === TIMELINE === */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--sw-blue) 0%, var(--sw-blue-dim) 100%);
+    opacity: 0.4;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px; top: 6px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--sw-blue);
+    box-shadow: 0 0 8px var(--sw-blue);
+  }
+
+  .timeline-item.gold::before { background: var(--sw-gold); box-shadow: 0 0 8px var(--sw-gold); }
+  .timeline-item.red::before { background: var(--sw-red); box-shadow: 0 0 8px var(--sw-red); }
+  .timeline-item.green::before { background: var(--sw-green); box-shadow: 0 0 8px var(--sw-green); }
+
+  .timeline-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--sw-blue);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .timeline-item.gold .timeline-label { color: var(--sw-gold); }
+  .timeline-item.red .timeline-label { color: var(--sw-red); }
+  .timeline-item.green .timeline-label { color: var(--sw-green); }
+
+  .timeline-content {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--sw-text);
+  }
+
+  /* === DICE TABLE === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  th {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sw-text-dim);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--sw-border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--sw-text);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(79, 195, 247, 0.03); }
+
+  .roll-high { color: var(--sw-green); font-weight: 700; }
+  .roll-mid { color: var(--sw-gold); }
+  .roll-low { color: var(--sw-red); }
+
+  /* === THREAD ITEMS === */
+  .thread-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .thread-item:last-child { border-bottom: none; }
+
+  .thread-status {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .thread-status.open { background: var(--sw-gold); box-shadow: 0 0 8px var(--sw-gold); }
+  .thread-status.danger { background: var(--sw-red); box-shadow: 0 0 8px var(--sw-red); animation: pulse-red 2s infinite; }
+  .thread-status.watch { background: var(--sw-blue); box-shadow: 0 0 8px var(--sw-blue); }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 8px var(--sw-red); }
+    50% { box-shadow: 0 0 16px var(--sw-red), 0 0 30px rgba(239,83,80,0.3); }
+  }
+
+  .thread-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--sw-gold);
+    margin-bottom: 4px;
+  }
+
+  .thread-desc {
+    font-size: 14px;
+    color: var(--sw-text);
+    line-height: 1.6;
+  }
+
+/* === CHARACTER CARDS === */
+  .char-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+  .char-card {
+    background: var(--sw-bg-card);
+    border: 1px solid var(--sw-border);
+    border-radius: 4px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .char-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sw-blue), transparent);
+    opacity: 0.5;
+  }
+
+  .char-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sw-gold);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .char-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--sw-text-dim);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .char-moment {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--sw-text);
+  }
+
+  .char-moment blockquote {
+    margin: 8px 0 0;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  /* === STAT PANEL === */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--sw-text-dim); }
+  .stat-value { color: var(--sw-gold); font-weight: 700; }
+  .stat-value.red { color: var(--sw-red); }
+  .stat-value.green { color: var(--sw-green); }
+  .stat-value.blue { color: var(--sw-blue); }
+
+  /* === SCANLINE EFFECT === */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 20, 0.03) 2px,
+      rgba(0, 0, 20, 0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* === CRAWL PANEL === */
+  .crawl-box {
+    background: linear-gradient(135deg, rgba(255,232,31,0.05) 0%, rgba(10,10,30,0.95) 100%);
+    border: 1px solid rgba(255,232,31,0.2);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .crawl-box .crawl-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    color: var(--sw-gold);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    text-shadow: 0 0 20px rgba(255,232,31,0.5);
+  }
+
+  .crawl-box p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #c8d8aa;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sw-border), transparent);
+    margin: 28px 0;
+  }
+
+  /* Inline highlight */
+  .hl { color: var(--sw-gold); font-weight: 600; }
+  .hl-blue { color: var(--sw-blue); }
+  .hl-red { color: var(--sw-red); }
+  .hl-green { color: var(--sw-green); }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .badge-gold { background: rgba(255,232,31,0.15); color: var(--sw-gold); border: 1px solid rgba(255,232,31,0.3); }
+  .badge-red { background: rgba(239,83,80,0.15); color: var(--sw-red); border: 1px solid rgba(239,83,80,0.3); }
+  .badge-blue { background: rgba(79,195,247,0.15); color: var(--sw-blue); border: 1px solid rgba(79,195,247,0.3); }
+  .badge-green { background: rgba(102,187,106,0.15); color: var(--sw-green); border: 1px solid rgba(102,187,106,0.3); }
+
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="header-title-block">
+        <div class="empire-badge">Star Wars: Fractured · Act I · Session II</div>
+        <h1>Two Suns</h1>
+        <div class="header-meta">
+          <div class="meta-chip"><span class="dot gold"></span> 3 BBY · Tatooine / Mos Eisley</div>
+          <div class="meta-chip"><span class="dot"></span> Played: 2026-05-08</div>
+          <div class="meta-chip"><span class="dot green"></span> Duration: ~2 hrs</div>
+          <div class="meta-chip"><span class="dot red"></span> Players: 5 of 6 (Swag Absent)</div>
+        </div>
+      </div>
+      <div class="header-logo">SW5e<br>CAMPAIGN<br>SYSTEM</div>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+      <button class="tab-btn" onclick="showTab('scenes')">Scene Log</button>
+      <button class="tab-btn" onclick="showTab('characters')">Characters</button>
+      <button class="tab-btn" onclick="showTab('dice')">Dice Rolls</button>
+      <button class="tab-btn" onclick="showTab('threads')">Open Threads</button>
+      <button class="tab-btn" onclick="showTab('canon')">Canon Facts</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-panel active">
+      <div class="crawl-box">
+        <div class="crawl-title">Mission Debrief</div>
+        <p>The Trinity Eagle lies crashed on a Tatooine hillside. An old man walks out of the desert. Six strangers — broken, battered, barely introduced — share their first real conversation inside a hermit's hut. By the time they leave, they carry a Hutt's contract, a bomb in their hull, a clone soldier at their backs, and more questions than answers. They fly toward Nar Shaddaa with 500 credits and a job they don't entirely believe in.</p>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="section-title gold">Session Status</div>
+          <div class="card gold">
+            <div class="stat-row"><span class="stat-label">Combat Encounters</span><span class="stat-value blue">0</span></div>
+            <div class="stat-row"><span class="stat-label">RP Scenes</span><span class="stat-value green">8</span></div>
+            <div class="stat-row"><span class="stat-label">Dice Rolls (Notable)</span><span class="stat-value">7</span></div>
+            <div class="stat-row"><span class="stat-label">New NPCs Introduced</span><span class="stat-value gold">3</span></div>
+            <div class="stat-row"><span class="stat-label">Credits Acquired</span><span class="stat-value green">+4,000</span></div>
+            <div class="stat-row"><span class="stat-label">Credits Spent</span><span class="stat-value red">−8,000</span></div>
+            <div class="stat-row"><span class="stat-label">Credits Remaining</span><span class="stat-value red">500</span></div>
+            <div class="stat-row"><span class="stat-label">Trinity Eagle Status</span><span class="stat-value green">Repaired (100%)</span></div>
+            <div class="stat-row"><span class="stat-label">Ship Bomb Installed</span><span class="stat-value red">YES</span></div>
+            <div class="stat-row"><span class="stat-label">Destination</span><span class="stat-value gold">Nar Shaddaa</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">What Worked / What Didn't</div>
+          <div class="card green">
+            <div class="card-title">✓ Landed Well</div>
+            <p>"Hello there" — table exploded. Timing was right.</p>
+            <p>Trinity Eagle rename bit (Trinity Penguin/Pigeon) — unplanned, lasted 10 minutes, table loved it.</p>
+            <p>"You're sturdier than you look. That's not a compliment." — immediate Thal response.</p>
+            <p>Scrap's cup of tea on the floor. Silence, then laughter.</p>
+            <p>Anakin's lightsaber reveal — hit hard. Ciela's player was fully in it.</p>
+            <p>"May the Force be with you" whisper parting — table went quiet.</p>
+            <p>Noble stepping through the door. Clone reveal. Table remembered Squad 50.</p>
+            <p>Red finding the bomb in the fine print — audible reactions.</p>
+          </div>
+          <div class="card red" style="margin-top:0">
+            <div class="card-title">✗ Struggled</div>
+            <p>No combat — pacing sagged in the middle. Players drifted (food, distractions).</p>
+            <p>Thal voice attempts created a long off-track sidebar.</p>
+            <p>Swag absence handled awkwardly — needs a better in-fiction explanation.</p>
+            <p>Only 30 min left when they reached Peli — Jabba scene was compressed.</p>
+            <p>Loan terms played as 30 days, not 60. Update prep doc.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENES TAB -->
+    <div id="tab-scenes" class="tab-panel">
+      <div class="section-title">Scene by Scene — What Actually Happened</div>
+      <div class="timeline">
+
+        <div class="timeline-item gold">
+          <div class="timeline-label">Cold Open — The Crash Site</div>
+          <div class="timeline-content">
+            <div class="card gold">
+              <p>Jawas working the ship. One elbow-deep in an access panel. Third on the roof. Ben approaches across the dunes — unhurried, brown robes. Speaks Jawaese. Jawas step back to 30 meters and watch. Ben forces the jammed ramp door open with both hands — more strength than he should have. Doesn't look at his hands after.</p>
+              <blockquote><span class="speaker">Ben</span>"Hello there."</blockquote>
+              <p>Table exploded. One player: <span class="hl">"Star Wars Jesus."</span> Ciela's vision of young Obi-Wan played. She called his name. Ben's denial hit with the half-beat intact.</p>
+              <blockquote><span class="speaker">Ben</span>"Sorry, my child. I'm afraid I have no idea who you are referring to. My name is Ben. Right now, what matters is whether anyone here is badly hurt."</blockquote>
+              <div style="margin-top:12px">
+                <span class="tag tag-gold">Key Moment</span>
+                <span class="tag tag-blue">Force Vision</span>
+                <span class="tag tag-dim">Jawas Present</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Roger-Roger Reveal</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p>Body dismantled by Jawas during crash. Head survived — intact, upright, propped against a bent floor panel. Optical sensors fully operational. Vocabulator fully operational. Roger-Roger is a head.</p>
+              <blockquote class="green"><span class="speaker">Roger-Roger</span>"I am ahead of everyone else."</blockquote>
+              <p>Vael left him on the ship. Someone had to go back. He was retrieved and carried for the rest of the session.</p>
+              <div style="margin-top:12px">
+                <span class="tag tag-green">Comedy</span>
+                <span class="tag tag-dim">Roger-Roger Status: HEAD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Ben Tends to the Group</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p><span class="hl">Thal:</span> Ben checked the wound without asking. <em>"You're sturdier than you look. That's not a compliment, it's an observation."</em> Thal: <em>"Alright fuck you then."</em> Stayed silent.</p>
+              <p><span class="hl">Vael:</span> Ben handed her the canteen. Memory loss was mentioned.</p>
+              <p><span class="hl">Red:</span> Ship grief sequence. Players renamed the Eagle: <span class="hl-gold">Trinity Pigeon, Trinity Penguin, Trinity Seagull, Trinity Chick.</span> Red fully committed. Scrap's 43% hull failure statistic got him threatened with the desert.</p>
+              <p><span class="hl">Ciela:</span> Ben helped her out, whispered in her ear, she grabbed his arm.</p>
+              <blockquote><span class="speaker">Ben → Ciela (whispered)</span>"Whatever you think you saw — hold onto it. Don't share it. Not yet."</blockquote>
+              <blockquote><span class="speaker">Ben → Ciela (after she grabbed him)</span>"You survived. That matters more than you know right now."</blockquote>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Thal's Ship</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p>The mag-locked Ssi-ruu ship slid off the Trinity Eagle's hull on its own and went down the sandy hillside. Ben, from a distance:</p>
+              <blockquote><span class="speaker">Ben</span>"How unfortunate."</blockquote>
+              <blockquote class="red"><span class="speaker">Red</span>"Shut up Ben, you didn't ask for your bitch ass opinion."</blockquote>
+              <p style="margin-top:8px"><span class="tag tag-dim">Note: Tracking beacon NOT revealed this session. Still live.</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Ben's Hut — Arrival and Introductions</div>
+          <div class="timeline-content">
+            <div class="card">
+              <blockquote><span class="speaker">Ben</span>"Sit where you can. There's more floor than furniture. I find it keeps visits appropriately short."</blockquote>
+              <p>Vael rolled perception (12) — noticed the chest in the corner. Ciela went fetal. Introductions happened organically. Red's name exchange:</p>
+              <blockquote><span class="speaker">Red</span>"I was a smuggler, now I have to go repair my shit."</blockquote>
+              <blockquote><span class="speaker">Ben</span>"So your name is Smuggler, but now your name is Repair Shit. I asked you your name."</blockquote>
+              <blockquote><span class="speaker">Red</span>"...Red."</blockquote>
+              <p>Helmet conversation: Red said the helmet was his father's (walked back from "stole it" mid-scene). Ben recognized Mandalorian lineage immediately, noted the Empire's assault on Mandalore.</p>
+              <p>Thal tried multiple voices for his character. Table roasted every attempt. Eventually landed.</p>
+              <div style="margin-top:12px">
+                <span class="tag tag-blue">Lore: Tatooine / Hutts / Podracers still active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item red">
+          <div class="timeline-label">Ciela Overwhelmed — Ben Intervenes</div>
+          <div class="timeline-content">
+            <div class="card red">
+              <p>Questions piled on Ciela — from Ben, then from the group. She began to hyperventilate. DM introduced <span class="hl-red">panic attack mechanic</span> (roll below 20 = trigger). She triggered it.</p>
+              <blockquote><span class="speaker">Ben</span>"She is a person who has survived something most people didn't. She has been doing that — surviving — for longer than some of you have been running from whatever you're running from. Your questions will still be there tomorrow. Give her tonight."</blockquote>
+              <p>Room stopped. Tea distributed. Scrap got a cup set on the floor in front of him.</p>
+              <blockquote><span class="speaker">Roger-Roger</span>"I cannot drink this."</blockquote>
+              <blockquote><span class="speaker">Ben</span>"I know. It's the gesture that counts."</blockquote>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item gold">
+          <div class="timeline-label">The Chest — Ciela's Force Vision</div>
+          <div class="timeline-content">
+            <div class="card gold">
+              <p>Migraine hit mid-tea. DM connected it explicitly to Order 66 — "the pain you felt that night." Ciela fell. Ben crossed the room, hand on shoulder, eyes closed. Two seconds in the physical world. An eternity in the void.</p>
+              <p>In the void, young Obi-Wan Kenobi appeared. Clean robes. Auburn hair. Sharp blue eyes. <strong>What was established:</strong></p>
+              <ul style="margin: 10px 0 10px 20px; line-height: 2; color: var(--sw-text);">
+                <li>Dark side was calling to her through the chest — a pull to resist</li>
+                <li>Ciela's master: Padawan connected to Mace Windu (player-established)</li>
+                <li>Her master died at Palpatine's hands</li>
+                <li><span class="hl">The chest contains Anakin Skywalker's lightsaber</span></li>
+                <li>"Anakin is dead. He died to Darth Vader." — cover story maintained</li>
+                <li>Holding the saber "for the future, for someone to claim"</li>
+                <li>He is protecting "our savior" — did NOT name Luke</li>
+                <li>Referenced the Prophecy of the One</li>
+                <li>Directed her toward the Rebellion</li>
+              </ul>
+              <p><strong>Parting (physical world):</strong> As the group left, Ben whispered to Ciela only.</p>
+              <blockquote><span class="speaker">Ben (whispered)</span>"May the Force be with you."</blockquote>
+              <p>Ciela hugged him. The group saw Ben from the ship viewport as they climbed — a tiny silhouette outside his hut, looking up as they flew off.</p>
+              <div style="margin-top:12px">
+                <span class="tag tag-gold">CRITICAL CANON ESTABLISHED</span>
+                <span class="tag tag-red">Anakin's Lightsaber = In Ben's Chest</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Jawa Negotiation — The Return</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p>4 Jawas killed by ship defenses. 2 knocked out. Lead Jawa confronted the group. Position: <em>"Whatever lands in the desert unoccupied is free scrap. Finders keepers, losers weepers."</em></p>
+              <p>Red: <strong>19 Intimidation.</strong> Gun in the Jawa's face. Thal: <strong>18 Intimidation.</strong> Roared. Jawas agreed to transport both ships. Sand crawler appeared. Departed for Mos Eisley.</p>
+              <div style="margin-top:12px">
+                <span class="tag tag-dim">Canon: Peli's Jawa is dating her (Mando S3)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Peli Motto — Hangar 3-5</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p>Three pit droids on a speeder. One fallen. Peli mid-argument with a ship. Rolled out. Recognized the group immediately.</p>
+              <blockquote><span class="speaker">Peli</span>"Ben sent you right. You always look the same, the ones Ben sends. Like something chewed you up and didn't finish. Where's the ship?"</blockquote>
+              <p>Assessment: Hyperdrive motivator cracked, power converter cooked, navicomputer 60%, hull cosmetic, strut fixable. Thal's ship: one dent.</p>
+              <p><strong>Final price: 5,000 credits. "This IS the discount."</strong></p>
+              <p>Red failed every negotiation attempt. Peli referred them to Jabba.</p>
+              <blockquote><span class="speaker">Peli</span>"I know someone. I'm gonna regret saying this. Jabba the Hutt."</blockquote>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item red">
+          <div class="timeline-label">Jabba's Meeting + Noble's Introduction</div>
+          <div class="timeline-content">
+            <div class="card red">
+              <p>Bib Fortuna recognized Red at the door — <strong>prior working relationship confirmed.</strong> Jabba greeted Red as a returning associate. Terms: 30 days repayment OR the job. Deed to Trinity Eagle held.</p>
+              <p><strong>The Job:</strong> Eliminate Qi'ra, leader of Crimson Dawn. 8,000 credits on completion. No reason given. Red accepted: <em>"Fuck it."</em></p>
+              <p><strong>Noble's entrance:</strong> Side door opened. Noble stepped through. Physical description played. He said his own designation:</p>
+              <blockquote class="red"><span class="speaker">Noble</span>"CT-5050, reporting for duty."</blockquote>
+              <blockquote class="red"><span class="speaker">Noble</span>"I've been assigned to make sure the job gets done. To make sure you don't decide halfway through that you'd rather keep the credits and lose the ship."</blockquote>
+              <p><strong>Ciela's perception roll on Noble: 6.</strong> DM: "His inhibitor chip is still intact and still active." She felt it. Didn't understand what it was.</p>
+              <p><strong>The contract fine print (Red: 17 investigation):</strong> Bomb installed in Trinity Eagle's hull. Detonates upon failure. Kills the crew.</p>
+              <blockquote class="red"><span class="speaker">Red</span>"Why did you strap the bomb onto the dinosaur?"</blockquote>
+              <div style="margin-top:12px">
+                <span class="tag tag-red">BOMB IN HULL: CONFIRMED</span>
+                <span class="tag tag-gold">Noble: Introduced</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-label">Departure — Nar Shaddaa Bound</div>
+          <div class="timeline-content">
+            <div class="card">
+              <p>Red spent 3,000 advance credits on a speeder. 500 credits remaining. Both ships fully repaired. Thal's ship re-docked on top of the Eagle. Noble addressed the group:</p>
+              <blockquote><span class="speaker">Noble</span>"Any complaints? Bring them up now. If you don't want to do this, leave now."</blockquote>
+              <p>Set forth for Nar Shaddaa. Final image: Ciela watches Ben from the viewport — a tiny silhouette outside his hut, looking up as the ship climbs away. Session ended.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CHARACTERS TAB -->
+    <div id="tab-characters" class="tab-panel">
+      <div class="section-title gold">Character Moments This Session</div>
+      <div class="char-cards">
+
+        <div class="char-card">
+          <div class="char-name">Ciela Bluefield</div>
+          <div class="char-role">Guardian · Cathar · Padawan Survivor</div>
+          <div class="char-moment">
+            <p>The emotional center of the session. Saw Obi-Wan in the doorway. Ben denied it. In the void she received the full revelation — Anakin's lightsaber, her master's death, the Prophecy. Hugged Ben on the way out.</p>
+            <blockquote><span class="speaker">Ben → Ciela</span>"Whatever you think you saw — hold onto it. Don't share it. Not yet."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-gold">Arc: Activated</span> <span class="tag tag-red">Panic Attack Mechanic Introduced</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Redaris "Red" Dakaar</div>
+          <div class="char-role">Fighter · Human · Smuggler</div>
+          <div class="char-moment">
+            <p>Full ship grief sequence. Named her Trinity Pigeon. Pressed his forehead to the viewport. Made the Jawa confrontation personal. Signed Jabba's contract. Found the bomb. Bought a speeder instead of asking obvious questions.</p>
+            <blockquote><span class="speaker">Red → Ben</span>"Shut up Ben, you didn't ask for your bitch ass opinion."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-red">Ship Deed: With Jabba</span> <span class="tag tag-blue">Prior Jabba Relationship: Confirmed</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Thal 'Vadam</div>
+          <div class="char-role">Fighter · Ssi-ruu · Bounty Hunter</div>
+          <div class="char-moment">
+            <p>Voice experiments caused a ten-minute sidebar. Table roasted every attempt. Landed on something eventually. Ben's read on him was immediate and correct — kept a close eye after the bounty mention.</p>
+            <blockquote><span class="speaker">Ben → Thal</span>"You're sturdier than you look. That's not a compliment. It's an observation."</blockquote>
+            <blockquote class="red"><span class="speaker">Thal</span>"Alright fuck you then."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-dim">18 Intimidation vs Jawa</span> <span class="tag tag-dim">Tracking Beacon: Still Hidden</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Veil "Vael" Dawn</div>
+          <div class="char-role">Engineer · Twi'lek · Memory Lost</div>
+          <div class="char-moment">
+            <p>Left Roger-Roger on the ship. Got a canteen from Ben. Rolled 12 perception — noticed the chest. Offered mechanical help during Peli negotiations. First sign of the group functioning as a unit.</p>
+            <p style="margin-top:8px"><span class="tag tag-blue">Memory Loss: Active Thread</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Roger-Roger</div>
+          <div class="char-role">Scholar · Droid · Currently a Head</div>
+          <div class="char-moment">
+            <p>Body dismantled by Jawas. Head survived. Fully operational. Got a cup of tea he cannot drink. Has been carried for the entire session and has had opinions about his sightlines.</p>
+            <blockquote class="green"><span class="speaker">Roger-Roger</span>"I am ahead of everyone else."</blockquote>
+            <blockquote><span class="speaker">Roger-Roger</span>"I cannot drink this."</blockquote>
+            <blockquote><span class="speaker">Ben</span>"I know. It's the gesture that counts."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-red">Status: HEAD ONLY</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Noble (CT-5050)</div>
+          <div class="char-role">Fighter (Heavy Trooper) · Clone · Jabba's Asset</div>
+          <div class="char-moment">
+            <p>Stepped through a side door in Jabba's chambers. Table remembered Clone Squad 50. Announced his own designation. Gave the group their first and only order of the session.</p>
+            <blockquote class="red"><span class="speaker">Noble</span>"CT-5050, reporting for duty."</blockquote>
+            <blockquote><span class="speaker">Noble</span>"Any complaints? Bring them up now. If you don't want to do this, leave now."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-gold">Inhibitor Chip: Intact &amp; Active</span> <span class="tag tag-red">Ciela Can Feel It</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Swag / "Gambit"</div>
+          <div class="char-role">Engineer · Human · Absent</div>
+          <div class="char-moment">
+            <p>Player was not present this session. Handled narratively as MIA from the crash. No in-fiction explanation was given — this needs to be addressed in Session 3. He had a direction when he left. He was not wandering.</p>
+            <p style="margin-top:8px"><span class="tag tag-dim">Status: MIA — Mos Eisley?</span></p>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-name">Ben (Obi-Wan Kenobi)</div>
+          <div class="char-role">Desert Hermit · Jundland Wastes</div>
+          <div class="char-moment">
+            <p>Managed the group without commanding them. Defended Ciela without revealing himself. Revealed everything to her in the void. Gave her the only goodbye that mattered.</p>
+            <blockquote><span class="speaker">Ben (whispered, departing)</span>"May the Force be with you."</blockquote>
+            <p style="margin-top:8px"><span class="tag tag-blue">Identity: Known to Ciela only</span> <span class="tag tag-dim">Will Not Leave Tatooine</span></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DICE TAB -->
+    <div id="tab-dice" class="tab-panel">
+      <div class="section-title">Dice Log — Session 2</div>
+      <div class="card dim">
+        <table>
+          <thead>
+            <tr>
+              <th>Character</th>
+              <th>Roll Type</th>
+              <th>Result</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vael</td>
+              <td>Perception (Ben's hut)</td>
+              <td class="roll-mid">12</td>
+              <td>Noticed the chest in the corner. Nothing else of note.</td>
+            </tr>
+            <tr>
+              <td>Ciela</td>
+              <td>Panic Attack Roll</td>
+              <td class="roll-low">&lt; 20</td>
+              <td>Overwhelm triggered. Questions scene broke. Ben intervened.</td>
+            </tr>
+            <tr>
+              <td>Red</td>
+              <td>Intimidation (Jawa)</td>
+              <td class="roll-high">19</td>
+              <td>Gun in Jawa face. Jawa agreed to transport both ships to Peli's.</td>
+            </tr>
+            <tr>
+              <td>Thal</td>
+              <td>Intimidation (Jawa)</td>
+              <td class="roll-high">18</td>
+              <td>Roared. Supported Red's negotiation. Jawas folded.</td>
+            </tr>
+            <tr>
+              <td>Red</td>
+              <td>Insight (Jabba)</td>
+              <td class="roll-mid">13</td>
+              <td>Nothing readable. "He is completely still. There's nothing you can notice."</td>
+            </tr>
+            <tr>
+              <td>Ciela</td>
+              <td>Perception (Noble)</td>
+              <td class="roll-low">6</td>
+              <td>Partial read: inhibitor chip is intact and still active. She felt it. Didn't name it.</td>
+            </tr>
+            <tr>
+              <td>Red</td>
+              <td>Investigation (Contract)</td>
+              <td class="roll-high">17</td>
+              <td>Found fine print bomb clause. Confronted Fortuna directly.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OPEN THREADS TAB -->
+    <div id="tab-threads" class="tab-panel">
+      <div class="section-title red">Active Threat Board</div>
+
+      <div class="card dim" style="padding: 16px 20px;">
+        <div class="thread-item">
+          <div class="thread-status danger"></div>
+          <div>
+            <div class="thread-name">The Bomb <span class="badge badge-red">IMMEDIATE</span></div>
+            <div class="thread-desc">A bomb is installed in the Trinity Eagle's hull. It detonates on failure of the Qi'ra contract. They know it's there. They cannot disarm it without alerting Jabba — probably. Vael is the one who can try. It takes time they may not have.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status danger"></div>
+          <div>
+            <div class="thread-name">The Qi'ra Job <span class="badge badge-red">ACTIVE</span></div>
+            <div class="thread-desc">Kill the leader of Crimson Dawn on Nar Shaddaa. 8,000 credits on completion. Ship deed held as collateral. 30 days. She isn't hiding. She's waiting for them. She has one question.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status open"></div>
+          <div>
+            <div class="thread-name">Anakin's Lightsaber <span class="badge badge-gold">REVEALED</span></div>
+            <div class="thread-desc">In Ben's chest on Tatooine. Obi-Wan told Ciela directly. It called to her through the Force. "Not meant for you." Meant for someone. Does Plagueis know it's there? This changes the shadow thread calculus significantly.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status open"></div>
+          <div>
+            <div class="thread-name">Noble's Inhibitor Chip <span class="badge badge-gold">SENSED</span></div>
+            <div class="thread-desc">Ciela felt something she cannot name in Noble — the inhibitor chip, intact and active. She rolled a 6. Partial read. She knows something is there. She doesn't know what. Noble doesn't know she felt it.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status watch"></div>
+          <div>
+            <div class="thread-name">Thal's Tracking Beacon <span class="badge badge-blue">DORMANT</span></div>
+            <div class="thread-desc">Still on the Trinity Eagle's hull. Still transmitting. Not addressed this session. Whoever is on the receiving end knows exactly where they are going.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status watch"></div>
+          <div>
+            <div class="thread-name">Ciela's Master <span class="badge badge-blue">ESTABLISHED</span></div>
+            <div class="thread-desc">Player-established as Mace Windu's Padawan lineage. Confirmed dead by Palpatine. Any surviving records? Any Inquisitor file on this specific survivor? The lightsaber reveal connects — Windu knew Anakin. Ciela may know more than she realizes.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status watch"></div>
+          <div>
+            <div class="thread-name">Dead Jawas <span class="badge badge-blue">SLOW BURN</span></div>
+            <div class="thread-desc">4 Jawas killed by Trinity Eagle's defenses. 2 knocked out. Red's ship. Red's choice to arm it. Tatooine is a small planet. Jawas have long memories and a sand crawler.</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status watch"></div>
+          <div>
+            <div class="thread-name">Swag / Gambit <span class="badge badge-blue">MISSING</span></div>
+            <div class="thread-desc">Player absent. No in-fiction explanation given. He woke up, made a decision, and walked toward settlement lights. He had a direction. He was not wandering. Where is he in Mos Eisley?</div>
+          </div>
+        </div>
+        <div class="thread-item">
+          <div class="thread-status open"></div>
+          <div>
+            <div class="thread-name">Red's Speeder <span class="badge badge-gold">NEW ASSET</span></div>
+            <div class="thread-desc">3,000 credits. Bought in Mos Eisley from Peli's contact. On the ship. First group asset beyond the Eagle itself. Could be significant on Nar Shaddaa's mid-levels.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANON FACTS TAB -->
+    <div id="tab-canon" class="tab-panel">
+      <div class="section-title green">Canon Facts Established This Session</div>
+      <p style="color: var(--sw-text-dim); font-size: 14px; margin-bottom: 20px;">These facts are now true in this campaign. They cannot be undone. Flag any future scenes that might conflict.</p>
+
+      <div class="card green">
+        <table>
+          <thead>
+            <tr>
+              <th>Fact</th>
+              <th>Source</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="hl">Anakin Skywalker's lightsaber is in Ben's chest on Tatooine</span></td>
+              <td>Obi-Wan to Ciela, in the void</td>
+              <td class="roll-high">HIGH — Changes Plagueis thread, connects to Luke's arc</td>
+            </tr>
+            <tr>
+              <td>"Anakin is dead. He died to Darth Vader." — stated as truth</td>
+              <td>Obi-Wan maintaining the lie to Ciela</td>
+              <td class="roll-mid">MED — Player accepted this. Future reveal will hit harder.</td>
+            </tr>
+            <tr>
+              <td>Obi-Wan is protecting "our savior" on Tatooine</td>
+              <td>Obi-Wan to Ciela only</td>
+              <td class="roll-high">HIGH — Luke's existence implied. Ciela carries this alone.</td>
+            </tr>
+            <tr>
+              <td>Ciela's master: Padawan lineage connected to Mace Windu</td>
+              <td>Player-established in void</td>
+              <td class="roll-mid">MED — Affects Inquisitor targeting, connects to Depa's lineage</td>
+            </tr>
+            <tr>
+              <td>Ciela's master was killed by Emperor Palpatine personally</td>
+              <td>Obi-Wan confirmed</td>
+              <td class="roll-mid">MED — The Emperor himself. This is not a random Inquisitor kill.</td>
+            </tr>
+            <tr>
+              <td>Red worked for Jabba previously — smuggling spice</td>
+              <td>Fortuna recognized Red at the door</td>
+              <td class="roll-mid">MED — Jabba owes Red nothing. Red owes Jabba a working history.</td>
+            </tr>
+            <tr>
+              <td>A bomb is installed in the Trinity Eagle's hull</td>
+              <td>Red found in contract fine print (17 investigation)</td>
+              <td class="roll-high">HIGH — Active threat. Cannot fly away from this job.</td>
+            </tr>
+            <tr>
+              <td>Noble's inhibitor chip is still intact and active</td>
+              <td>Ciela's perception (6, partial)</td>
+              <td class="roll-high">HIGH — Could be triggered. By whom? Under what circumstances?</td>
+            </tr>
+            <tr>
+              <td>Loan terms: 30 days (not 60 as in prep)</td>
+              <td>Jabba's actual terms, session play</td>
+              <td class="roll-low">LOW — Update prep doc. Tighter clock.</td>
+            </tr>
+            <tr>
+              <td>Red purchased a speeder — 3,000 credits, Mos Eisley</td>
+              <td>Session play</td>
+              <td class="roll-low">LOW — Asset logged. Useful on Nar Shaddaa.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+
+  </main>
+</div>
+
+<script>
+// === STAR FIELD ===
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 200; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2,
+      alpha: Math.random() * 0.7 + 0.1,
+      speed: Math.random() * 0.15 + 0.02,
+      twinkle: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = Date.now() / 2000;
+  stars.forEach(s => {
+    s.twinkle += 0.008;
+    const alpha = s.alpha * (0.7 + 0.3 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180, 200, 255, ${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resize();
+initStars();
+drawStars();
+window.addEventListener('resize', () => { resize(); initStars(); });
+
+// === TAB NAVIGATION ===
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('tab-' + name).classList.add('active');
+
+  const buttons = document.querySelectorAll('.tab-btn');
+  buttons.forEach(b => {
+    if (b.getAttribute('onclick') === `showTab('${name}')`) {
+      b.classList.add('active');
+    }
+  });
+}
+</script>
+
+</body>
+</html>
